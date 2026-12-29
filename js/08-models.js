@@ -26,9 +26,18 @@ function loadGLB(name){
 }
 function texLoader(){return new THREE.TextureLoader()}
 function loadTex(file,repeat,srgb){
-  if(!HEAVY&&/_nor\.jpg$/.test(file))return Promise.resolve(null);
   return new Promise(function(resolve){
     texLoader().load(TEX_DIR+file,function(t){
+      /* Re-upload through a canvas: canvas textures are the path
+         proven to render on the player's iPhone (roofs, awnings,
+         leaves), while the external JPEG textures came out black
+         there. Same pixels, safer upload. */
+      try{
+        var img=t.image,c=document.createElement("canvas");
+        c.width=img.naturalWidth||img.width;c.height=img.naturalHeight||img.height;
+        c.getContext("2d").drawImage(img,0,0);
+        t=new THREE.CanvasTexture(c);
+      }catch(e){}
       t.wrapS=t.wrapT=THREE.RepeatWrapping;
       if(repeat)t.repeat.set(repeat[0],repeat[1]);
       if(srgb!==false)t.encoding=THREE.sRGBEncoding;
@@ -171,39 +180,54 @@ function makeAnim(root,clips){
 var animators=[]; /* {ctrl, update(dt)} */
 function registerAnim(ctrl,updateFn,posFn){animators.push({ctrl:ctrl,update:updateFn,pos:posFn})}
 
-/* ================= PBR textures (Poly Haven, CC0) ================= */
-function applyPBR(matName,diffFile,norFile,repeat,extra){
-  Promise.all([loadTex(diffFile,repeat),loadTex(norFile,repeat,false)]).then(function(ts){
-    if(!ts[0])return;
+/* ================= PBR textures (Poly Haven, CC0) =================
+   Diffuse + bump only, NEVER a tangent-space normalMap: on the
+   player's iPhone every material that received a normalMap
+   (terrain, plaza, plaster walls, wood, dirt roads) rendered
+   pure black in daylight, while bump-mapped surfaces (roofs,
+   awnings, leaves) rendered fine. Bump gives the same relief
+   read here and is cheaper on mobile GPUs. The *_nor.jpg files
+   stay in assets/textures but are intentionally not loaded.
+   Tints are bright (some >1 per channel) because several CC0
+   diffuse maps are dark and the material color multiplies them;
+   a dark tint on a dark map is what made roads/walls muddy. */
+function applyPBR(matName,diffFile,repeat,extra,bumpScale){
+  loadTex(diffFile,repeat).then(function(t){
+    if(!t)return;
     var mats=Array.isArray(matName)?matName:[matName];
     mats.forEach(function(m){
       if(!m)return;
-      m.map=ts[0];
-      if(ts[1]){m.normalMap=ts[1];m.normalScale=new THREE.Vector2(0.85,0.85)}
-      m.bumpMap=null;
+      m.map=t;
+      m.normalMap=null;
+      m.bumpMap=t;
+      m.bumpScale=bumpScale===undefined?0.06:bumpScale;
       if(extra)extra(m);
       m.needsUpdate=true;
     });
   });
 }
-applyPBR(window.__terrain?window.__terrain.material:null,"grass_diff.jpg","grass_nor.jpg",[72,72],
-  function(m){m.color=new THREE.Color(0xd4e4b4)});
-applyPBR(MAT.dirt,"dirt_diff.jpg","dirt_nor.jpg",[1,1]);
-applyPBR(MAT.stone,"stone_diff.jpg","stone_nor.jpg",[1,1],
-  function(m){m.color=new THREE.Color(0xf2ece0)});
-applyPBR(MAT.plaster,"plaster_diff.jpg","plaster_nor.jpg",[1.6,1.2],
-  function(m){m.color=new THREE.Color(0xe8d4aa)});
-applyPBR(MAT.wood,"wood_diff.jpg","wood_nor.jpg",[1,1],
-  function(m){m.color=new THREE.Color(0xffffff)});
-applyPBR(MAT.darkWood,"wood_diff.jpg","wood_nor.jpg",[1,1],
-  function(m){m.color=new THREE.Color(0x8a6f52)});
-applyPBR(MAT.roofRed,"roof_diff.jpg","roof_nor.jpg",[1.6,1.6]);
-applyPBR(MAT.sand,"sand_diff.jpg","sand_nor.jpg",[10,10]);
-applyPBR(MAT.rock,"stone_diff.jpg","stone_nor.jpg",[1.4,1.4],
-  function(m){m.color=new THREE.Color(0xcac4b4)});
-applyPBR(MAT.trunk,"bark_diff.jpg","bark_nor.jpg",[1.5,2.5],
-  function(m){m.color=new THREE.Color(0xffffff)});
-applyPBR(window.__plazaMat,"cobble_diff.jpg","cobble_nor.jpg",[4.5,4.5]);
+applyPBR(window.__terrain?window.__terrain.material:null,"grass_diff.jpg",[72,72],
+  function(m){m.color=new THREE.Color(1.45,1.5,1.2)},0.05);
+applyPBR(MAT.dirt,"dirt_diff.jpg",[1,1],
+  function(m){m.color=new THREE.Color(1.85,1.7,1.5)},0.07);
+applyPBR(MAT.stone,"stone_diff.jpg",[1,1],
+  function(m){m.color=new THREE.Color(1.18,1.14,1.08)},0.09);
+applyPBR(MAT.plaster,"plaster_diff.jpg",[1.6,1.2],
+  function(m){m.color=new THREE.Color(1.12,1.05,0.92)},0.05);
+applyPBR(MAT.wood,"wood_diff.jpg",[1,1],
+  function(m){m.color=new THREE.Color(1.22,1.16,1.08)},0.06);
+applyPBR(MAT.darkWood,"wood_diff.jpg",[1,1],
+  function(m){m.color=new THREE.Color(0.78,0.66,0.54)},0.06);
+applyPBR(MAT.roofRed,"roof_diff.jpg",[1.6,1.6],
+  function(m){m.color=new THREE.Color(1.25,0.95,0.82)},0.06);
+applyPBR(MAT.sand,"sand_diff.jpg",[10,10],
+  function(m){m.color=new THREE.Color(1.65,1.58,1.42)},0.04);
+applyPBR(MAT.rock,"stone_diff.jpg",[1.4,1.4],
+  function(m){m.color=new THREE.Color(1.05,1.03,0.98)},0.12);
+applyPBR(MAT.trunk,"bark_diff.jpg",[1.5,2.5],
+  function(m){m.color=new THREE.Color(1.25,1.18,1.1)},0.1);
+applyPBR(window.__plazaMat,"cobble_diff.jpg",[4.5,4.5],
+  function(m){m.color=new THREE.Color(1.35,1.28,1.18)},0.08);
 
 /* ================= Humans (Quaternius CC0) ================= */
 var humanClips=null;

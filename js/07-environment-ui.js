@@ -51,11 +51,11 @@ function updateEnvironment(dt){
   var sunDir=_sunDir.set(Math.cos(sunAng),Math.max(elev,-0.4),0.42).normalize();
   sun.position.set(px+sunDir.x*190,Math.max(14,sunDir.y*190),pz+sunDir.z*190);
   sun.target.position.set(px,0,pz);
-  sun.intensity=(0.08+1.5*dayF)*(1-cloudF*0.55)*(1-rainAmt*0.35);
+  sun.intensity=(0.1+1.62*dayF)*(1-cloudF*0.5)*(1-rainAmt*0.32);
   lerpColor(sun.color,C.sunDusk,C.sunDay,smooth(0,0.55,elev));
   moonLight.position.set(px-sunDir.x*160,130,pz-60);
   moonLight.intensity=0.34*(1-dayF);
-  hemi.intensity=0.22+0.58*dayF-cloudF*0.1;
+  hemi.intensity=0.3+0.72*dayF-cloudF*0.1;
   hemi.color.copy(C.tmp.setHex(0xcfe8ff)).lerp(C.tmp2.setHex(0x2a3a5e),1-dayF);
   /* sky */
   lerpColor(skyUni.top.value,C.skyTopNight,C.skyTopDay,dayF);
@@ -76,7 +76,7 @@ function updateEnvironment(dt){
   moonBall.position.set(px-sunDir.x*660,Math.max(-40,-sunDir.y*660)+60,pz-260);
   stars.position.set(px,0,pz);
   stars.material.opacity=0.9*(1-dayF)*(1-cloudF);
-  renderer.toneMappingExposure=0.72+0.42*dayF;
+  renderer.toneMappingExposure=0.78+0.46*dayF;
   /* night lights */
   var nightF=1-dayF;
   if(Math.abs(nightF-(updateEnvironment._nightF||0))>0.02){

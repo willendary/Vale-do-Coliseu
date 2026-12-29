@@ -15,9 +15,11 @@
   var geo=new THREE.PlaneGeometry(SIZE,SIZE,SEG,SEG);
   geo.rotateX(-Math.PI/2);
   var pos=geo.attributes.position,colors=[];
-  var cGrass=new THREE.Color(0x86b45c),cGrass2=new THREE.Color(0x6b9c46),cForest=new THREE.Color(0x4e7d3a),
-      cSand=new THREE.Color(0xe2cb96),cRock=new THREE.Color(0x8d8a82),cSnow=new THREE.Color(0xf2f5f8),
-      cBed=new THREE.Color(0x9a8a62),cField=new THREE.Color(0xa8b45a),tmp=new THREE.Color();
+  /* vertex colors multiply the grass texture, so keep them bright:
+     dark vertex tint x dark diffuse = black-looking ground */
+  var cGrass=new THREE.Color(0xa9cf7e),cGrass2=new THREE.Color(0x8fbc5e),cForest=new THREE.Color(0x67964c),
+      cSand=new THREE.Color(0xf0dcab),cRock=new THREE.Color(0xa8a49a),cSnow=new THREE.Color(0xf2f5f8),
+      cBed=new THREE.Color(0xb3a075),cField=new THREE.Color(0xc2cc72),tmp=new THREE.Color();
   for(var i=0;i<pos.count;i++){
     var x=pos.getX(i),z=pos.getZ(i),h=terrainH(x,z);
     pos.setY(i,h);
