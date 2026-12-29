@@ -23,28 +23,28 @@ function nameSprite(text,color){
 function makeHuman(opts){
   opts=opts||{};
   var g=new THREE.Group();
-  var shirt=std({color:opts.shirt||0x2f6fd0,roughness:.92});
-  var pants=std({color:opts.pants||0x5b4636,roughness:.96});
+  var shirt=std({color:opts.shirt||0x2f6fd0,map:fabricTex,bumpMap:fabricTex,bumpScale:.02,roughness:.92});
+  var pants=std({color:opts.pants||0x5b4636,map:fabricTex,bumpMap:fabricTex,bumpScale:.02,roughness:.96});
   var skinTones=[0xf2c49b,0xe8b58c,0xd99e72,0xb87a52,0x8a5a3d];
   var skin=std({color:opts.skin||skinTones[Math.floor(Math.random()*skinTones.length)],roughness:.72});
-  var hairM=std({color:opts.hair||0x4a3220,roughness:.96});
+  var hairM=std({color:opts.hair||0x4a3220,map:furTex,bumpMap:furTex,bumpScale:.03,roughness:.96});
   var darkM=std({color:0x241a12,roughness:.55});
-  var leather=std({color:0x4a3220,roughness:.9});
+  var leather=std({color:0x5d4030,map:leatherTex,bumpMap:leatherTex,bumpScale:.03,roughness:.9});
   var build=opts.build||(opts.armor?1.1:(opts.skirt?0.94:(opts.beard?1.06:1)));
   var hairStyle=opts.hairStyle||(opts.skirt?"long":(opts.beard?"short":choice(["short","messy","buzz","short"])));
 
   /* hips, belt and pouch */
   var hips=new THREE.Group();hips.position.y=1.0;g.add(hips);
-  hips.add(ellip(0.30,opts.skirt?std({color:opts.skirt,roughness:.96}):pants,0,0,0,1.06*build,0.74,0.8));
+  hips.add(ellip(0.30,opts.skirt?std({color:opts.skirt,map:fabricTex,bumpMap:fabricTex,bumpScale:.02,roughness:.96}):pants,0,0,0,1.06*build,0.74,0.8));
   var belt=ringMesh(0.285,0.045,leather,0,0.05,0);belt.scale.set(1.08*build,0.84,1);hips.add(belt);
   hips.add(ellip(0.055,MAT.gold,0,0.05,0.245,1.25,0.85,0.4,true));
-  var pouch=ellip(0.15,std({color:0x6b4a2c,roughness:.95}),0.34*build,-0.14,-0.1,0.85,1.1,0.7);
+  var pouch=ellip(0.15,std({color:0x7d5636,map:leatherTex,bumpMap:leatherTex,bumpScale:.03,roughness:.95}),0.34*build,-0.14,-0.1,0.85,1.1,0.7);
   pouch.rotation.z=-0.18;hips.add(pouch);
 
   /* tunic hem or skirt, swaying as cloth */
   var hem=new THREE.Group();hem.position.y=1.04;g.add(hem);
   if(opts.skirt){
-    var skirt=flareMesh(0.27,0.54,0.82,std({color:opts.skirt,roughness:.96}),0,-0.38,0);
+    var skirt=flareMesh(0.27,0.54,0.82,std({color:opts.skirt,map:fabricTex,bumpMap:fabricTex,bumpScale:.02,roughness:.96}),0,-0.38,0);
     skirt.scale.set(build,1,0.88);hem.add(skirt);
     var waist=ringMesh(0.27,0.04,shirt,0,0.02,0);waist.scale.set(build,0.86,1);hem.add(waist);
   }else{
@@ -60,8 +60,8 @@ function makeHuman(opts){
   var collar=ringMesh(0.155,0.045,opts.armor?MAT.iron:shirt,0,0.73,0.01);
   collar.rotation.x=Math.PI/2-0.25;torso.add(collar);
   if(opts.apron){
-    torso.add(ellip(0.30,std({color:0xd8cdb2,roughness:1}),0,0.27,0.16,0.98*build,1.3,0.34));
-    var strap=ringMesh(0.17,0.028,std({color:0xb8a888,roughness:1}),0,0.66,0.05);
+    torso.add(ellip(0.30,std({color:0xe2d8be,map:canvasTex,bumpMap:canvasTex,bumpScale:.02,roughness:1}),0,0.27,0.16,0.98*build,1.3,0.34));
+    var strap=ringMesh(0.17,0.028,std({color:0xc4b494,map:canvasTex,roughness:1}),0,0.66,0.05);
     strap.rotation.x=Math.PI/2-0.5;torso.add(strap);
   }else if(!opts.armor){
     [0.52,0.37,0.22].forEach(function(by){
@@ -120,14 +120,14 @@ function makeHuman(opts){
   if(opts.hat==="straw"){
     headG.add(cyl(0.47,0.5,0.045,MAT.roofStraw,0,0.47,0,20));
     headG.add(ellip(0.27,MAT.roofStraw,0,0.49,0,1,0.66,1));
-    var band=ringMesh(0.265,0.035,std({color:0x8a5a2b,roughness:.9}),0,0.47,0);headG.add(band);
+    var band=ringMesh(0.265,0.035,std({color:0x9a6a36,map:leatherTex,roughness:.9}),0,0.47,0);headG.add(band);
   }else if(opts.hat==="cap"){
     headG.add(ellip(0.288,shirt,0,0.40,-0.01,0.98,0.7,1.02));
     headG.add(ellip(0.20,shirt,0,0.40,0.34,1.28,0.16,1.18));
   }else if(opts.hat==="helmet"){
     headG.add(ellip(0.30,MAT.iron,0,0.36,-0.01,1,0.95,1.03));
     var hbrim=ringMesh(0.29,0.035,MAT.iron,0,0.33,0);hbrim.scale.set(1,0.96,1);headG.add(hbrim);
-    headG.add(ellip(0.16,std({color:0xb8322a,roughness:.92}),0,0.66,0,0.3,1,2.15));
+    headG.add(ellip(0.16,std({color:0xc23a30,map:furTex,bumpMap:furTex,bumpScale:.04,roughness:.92}),0,0.66,0,0.3,1,2.15));
     headG.add(capsuleMesh(0.034,0.24,MAT.iron,0,0.19,0.27));
   }
 
@@ -318,9 +318,9 @@ function setWeapon(w){
 /* horse */
 function makeHorse(x,z,color){
   var g=new THREE.Group();
-  var coat=std({color:color,roughness:.82});
-  var coatLight=std({color:new THREE.Color(color).multiplyScalar(1.18).getHex(),roughness:.85});
-  var dark=std({color:0x2e2118,roughness:.96});
+  var coat=std({color:color,map:furTex,bumpMap:furTex,bumpScale:.03,roughness:.82});
+  var coatLight=std({color:new THREE.Color(color).multiplyScalar(1.18).getHex(),map:furTex,bumpMap:furTex,bumpScale:.03,roughness:.85});
+  var dark=std({color:0x3a2a1e,map:furTex,bumpMap:furTex,bumpScale:.04,roughness:.96});
   /* rounded barrel body with chest and rump */
   g.add(ellip(1,coat,0,1.58,0,0.62,0.64,1.42));
   g.add(ellip(0.62,coat,0,1.52,0.92,0.92,1,1));
@@ -352,8 +352,8 @@ function makeHorse(x,z,color){
   var tailMesh=capsuleMesh(0.13,1.3,dark,0,-0.58,0);tailMesh.scale.x=0.72;tail.add(tailMesh);
   tail.add(ellip(0.16,dark,0,-1.22,0,0.72,1.35,0.72));
   /* saddle over a blanket, girth strap around the barrel */
-  g.add(ellip(0.62,std({color:0xb8322a,roughness:.96}),0,2.06,-0.08,1.08,0.3,1.22));
-  g.add(ellip(0.5,std({color:0x7a3b2a,roughness:.88}),0,2.2,-0.08,1.02,0.44,1.28));
+  g.add(ellip(0.62,std({color:0xc23a30,map:fabricTex,bumpMap:fabricTex,bumpScale:.03,roughness:.96}),0,2.06,-0.08,1.08,0.3,1.22));
+  g.add(ellip(0.5,std({color:0x8a4632,map:leatherTex,bumpMap:leatherTex,bumpScale:.03,roughness:.88}),0,2.2,-0.08,1.02,0.44,1.28));
   g.add(ellip(0.13,std({color:0x5d2c1e,roughness:.88}),0,2.38,0.42,1,0.85,1));
   g.add(ellip(0.15,std({color:0x5d2c1e,roughness:.88}),0,2.4,-0.58,1.15,0.95,0.85));
   var girth=new THREE.Mesh(new THREE.TorusGeometry(0.65,0.045,8,24),
@@ -458,8 +458,8 @@ function makeAnimal(kind){
     sheep:{body:0xf0ead8,belly:0xd8d0bc,s:0.78,hp:24,speed:3.4,dmg:0,name:"ovelha"},
     chicken:{body:0xf4f0e6,belly:0xe0d8c4,s:0.34,hp:8,speed:2.6,dmg:0,name:"galinha"}
   }[kind];
-  var g=new THREE.Group(),coat=std({color:conf.body,roughness:.95}),
-    belly=std({color:conf.belly,roughness:.95}),
+  var g=new THREE.Group(),coat=std({color:conf.body,map:furTex,bumpMap:furTex,bumpScale:.045,roughness:.95}),
+    belly=std({color:conf.belly,map:furTex,bumpMap:furTex,bumpScale:.04,roughness:.95}),
     darkM=std({color:0x241c16,roughness:.5});
   var bulk=kind==="bear"?1.22:(kind==="boar"?1.12:(kind==="wolf"?0.88:1));
   var bodyY=kind==="chicken"?1.02:0.97;
@@ -514,7 +514,7 @@ function makeAnimal(kind){
       tusk.rotation.x=-0.75;tusk.rotation.z=side*0.25;headG.add(tusk);
     }
     if(kind==="deer"){
-      var antMat=std({color:0xc8b08a,roughness:.9});
+      var antMat=std({color:0xd4bc96,map:woodTex,bumpMap:woodTex,bumpScale:.03,roughness:.9});
       var ant=capsuleMesh(0.04,0.9,antMat,side*0.3,0.82,-0.14);
       ant.rotation.z=-side*0.48;ant.rotation.x=0.22;headG.add(ant);
       var ant2=capsuleMesh(0.032,0.55,antMat,side*0.52,1.02,0.02);

@@ -37,7 +37,64 @@ function loadTex(file,repeat,srgb){
     },undefined,function(){resolve(null)});
   });
 }
+/* Some CC0 models (horse, wolf, deer, sailboat) ship with flat
+   colors and NO UVs at all, so a texture map alone would sample a
+   single texel. Generate box-projected UVs from position+normal,
+   then give every map-less material a procedural texture suited to
+   its name (fur, hair, wood, canvas, metal). Nothing renders as a
+   smooth flat color, and if a GLB texture ever fails the material
+   still has a convincing surface. */
+function ensureUVs(geo){
+  if(!geo||!geo.attributes||!geo.attributes.position||geo.attributes.uv)return;
+  var pos=geo.attributes.position,nor=geo.attributes.normal;
+  geo.computeBoundingBox();
+  var bb=geo.boundingBox,size=new THREE.Vector3();bb.getSize(size);
+  var maxDim=Math.max(size.x,size.y,size.z)||1;
+  var uvs=new Float32Array(pos.count*2);
+  for(var i=0;i<pos.count;i++){
+    var x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+    var nx=nor?Math.abs(nor.getX(i)):0,ny=nor?Math.abs(nor.getY(i)):0,nz=nor?Math.abs(nor.getZ(i)):0;
+    var u,v;
+    if(nx>=ny&&nx>=nz){u=z;v=y}else if(ny>=nz){u=x;v=z}else{u=x;v=y}
+    uvs[i*2]=u/maxDim*3;uvs[i*2+1]=v/maxDim*3;
+  }
+  geo.setAttribute("uv",new THREE.BufferAttribute(uvs,2));
+}
+function textureForMaterial(name){
+  name=name||"";
+  if(/hair|mane|tail/i.test(name))return furTex;
+  if(/wood|boat|hull|trim/i.test(name))return woodTex;
+  if(/sail|canvas|banner|cloth/i.test(name))return canvasTex;
+  if(/steel|metal|iron|hoof|eye|nose/i.test(name))return metalTex;
+  if(/leaf|leaves|pine|bush/i.test(name))return leafTex;
+  if(/rock|stone|brick/i.test(name))return stoneTex;
+  if(/glass/i.test(name))return glassTex;
+  return furTex; /* animal coats and anything else organic */
+}
+function textureUntextured(root){
+  root.traverse(function(o){
+    if(!o.isMesh||!o.material)return;
+    var mats=Array.isArray(o.material)?o.material:[o.material];
+    var changed=false;
+    var out=mats.map(function(m){
+      if(!m||m.map)return m;
+      if(m.transparent&&m.opacity<0.5)return m; /* window glass stays glass */
+      var c=m.clone();
+      c.map=textureForMaterial(c.name);
+      c.bumpMap=c.map;c.bumpScale=0.035;
+      /* flat GLB colors are dark; lift a touch so the texture reads */
+      if(c.color)c.color.multiplyScalar(1.18);
+      c.needsUpdate=true;changed=true;
+      return c;
+    });
+    if(changed){
+      o.material=Array.isArray(o.material)?out:out[0];
+      ensureUVs(o.geometry);
+    }
+  });
+}
 function prep(root,shadow){
+  textureUntextured(root);
   root.traverse(function(o){
     if(o.isMesh){
       o.castShadow=shadow!==false;o.receiveShadow=true;
@@ -129,17 +186,24 @@ function applyPBR(matName,diffFile,norFile,repeat,extra){
     });
   });
 }
-applyPBR(window.__terrain?window.__terrain.material:null,"grass_diff.jpg","grass_nor.jpg",[110,110],
-  function(m){m.color=new THREE.Color(0xbfc8b0)});
+applyPBR(window.__terrain?window.__terrain.material:null,"grass_diff.jpg","grass_nor.jpg",[72,72],
+  function(m){m.color=new THREE.Color(0xd4e4b4)});
 applyPBR(MAT.dirt,"dirt_diff.jpg","dirt_nor.jpg",[1,1]);
-applyPBR(MAT.stone,"stone_diff.jpg","stone_nor.jpg",[1.6,1.6]);
-applyPBR(MAT.plaster,"plaster_diff.jpg","plaster_nor.jpg",[2,1.4]);
-applyPBR([MAT.wood,MAT.darkWood],"wood_diff.jpg","wood_nor.jpg",[1,1]);
-applyPBR(MAT.roofRed,"roof_diff.jpg","roof_nor.jpg",[2.2,2.2]);
+applyPBR(MAT.stone,"stone_diff.jpg","stone_nor.jpg",[1,1],
+  function(m){m.color=new THREE.Color(0xf2ece0)});
+applyPBR(MAT.plaster,"plaster_diff.jpg","plaster_nor.jpg",[1.6,1.2],
+  function(m){m.color=new THREE.Color(0xe8d4aa)});
+applyPBR(MAT.wood,"wood_diff.jpg","wood_nor.jpg",[1,1],
+  function(m){m.color=new THREE.Color(0xffffff)});
+applyPBR(MAT.darkWood,"wood_diff.jpg","wood_nor.jpg",[1,1],
+  function(m){m.color=new THREE.Color(0x8a6f52)});
+applyPBR(MAT.roofRed,"roof_diff.jpg","roof_nor.jpg",[1.6,1.6]);
 applyPBR(MAT.sand,"sand_diff.jpg","sand_nor.jpg",[10,10]);
+applyPBR(MAT.rock,"stone_diff.jpg","stone_nor.jpg",[1.4,1.4],
+  function(m){m.color=new THREE.Color(0xcac4b4)});
 applyPBR(MAT.trunk,"bark_diff.jpg","bark_nor.jpg",[1.5,2.5],
   function(m){m.color=new THREE.Color(0xffffff)});
-applyPBR(window.__plazaMat,"cobble_diff.jpg","cobble_nor.jpg",[9,9]);
+applyPBR(window.__plazaMat,"cobble_diff.jpg","cobble_nor.jpg",[4.5,4.5]);
 
 /* ================= Humans (Quaternius CC0) ================= */
 var humanClips=null;
@@ -354,10 +418,10 @@ function animalClip(ctrl,speed,attacking,dead,idleClip){
 function addSaddle(model){
   var saddle=new THREE.Group();
   var blanket=new THREE.Mesh(new THREE.BoxGeometry(0.95,0.14,1.15),
-    std({color:0xb8322a,roughness:.96}));
+    std({color:0xc23a30,map:fabricTex,bumpMap:fabricTex,bumpScale:.03,roughness:.96}));
   blanket.position.y=0;blanket.castShadow=true;saddle.add(blanket);
   var seat=new THREE.Mesh(new THREE.SphereGeometry(0.42,14,10),
-    std({color:0x7a3b2a,roughness:.88}));
+    std({color:0x8a4632,map:leatherTex,bumpMap:leatherTex,bumpScale:.03,roughness:.88}));
   seat.scale.set(1.05,0.5,1.35);seat.position.y=0.14;seat.castShadow=true;saddle.add(seat);
   saddle.position.set(0,2.28,-0.1);
   model.parent.add(saddle);
@@ -404,6 +468,28 @@ enemies.filter(function(e){return e.kind!=="fighter"&&e.kind!=="bear"}).forEach(
       if(ctrl.current==="Gallop")ctrl.setSpeed("Gallop",0.8+clamp(e.speed/12,0,0.7));
     },function(){return e});
   });
+});
+
+/* bear: realistic textured model (no skeleton, so a procedural
+   bob/sway sells the walk); procedural bear stays as fallback */
+enemies.filter(function(e){return e.kind==="bear"}).forEach(function(e){
+  loadGLB("bear.glb").then(function(gltf){
+    var model=cloneStatic(combineScenes(gltf));
+    model.scale.setScalar(1.28);
+    model.position.y=0.86;
+    hideProcedural(e.rig.group,[]);
+    e.rig.group.add(model);
+    e.rig.model=model;
+    var baseY=0.86;
+    registerAnim({update:function(){}},function(){
+      if(e.dead){model.rotation.z=lerp(model.rotation.z,1.35,0.12);return}
+      model.rotation.z=lerp(model.rotation.z,0,0.12);
+      var sp=clamp(e.speed/4.6,0,1);
+      model.position.y=baseY+Math.abs(Math.sin(e.phase*1.6))*0.09*sp;
+      model.rotation.x=Math.sin(e.phase*1.6)*0.045*sp;
+      model.rotation.y=Math.sin(e.phase*0.8)*0.05*sp;
+    },function(){return e});
+  }).catch(function(){});
 });
 
 /* ================= Props, village, nature ================= */
@@ -541,7 +627,7 @@ if(HEAVY)loadGLB("village.glb").then(function(village){
     c.group.children.forEach(function(ch){if(ch!==m)ch.visible=false});
     if(c.withHay){
       var hay=new THREE.Mesh(new THREE.SphereGeometry(1.0,14,10),
-        std({color:0xd8b84d,roughness:1}));
+        std({color:0xe8c86a,map:hayTex,bumpMap:hayTex,bumpScale:.06,roughness:1}));
       hay.scale.set(1.15,0.62,1.7);hay.position.set(0,2.15,-0.4);
       hay.castShadow=true;c.group.add(hay);
     }

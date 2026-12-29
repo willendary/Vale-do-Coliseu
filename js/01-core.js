@@ -310,27 +310,112 @@ var foamTex=makeTex(128,function(g,s){
   speckle(g,s,["rgba(255,255,255,.8)"],160,0.8,2.4);
 },1);
 
+/* Detail textures (near-white, so the material color tints them).
+   Every flat-color material gets one of these: nothing in the world
+   is a smooth, textureless surface, even if an external PBR/GLB
+   texture fails to load. */
+function detailTex(size,fn,rep){return makeTex(size,fn,rep||2)}
+var grainTex=detailTex(256,function(g,s){
+  g.fillStyle="#f4f1ec";g.fillRect(0,0,s,s);
+  speckle(g,s,["#ddd6ca","#ffffff","#c9c0b0","#e8e2d4"],3200,0.7,2.6);
+  speckle(g,s,["rgba(90,75,55,.35)","rgba(255,255,255,.6)"],700,0.5,1.4);
+});
+var fabricTex=detailTex(256,function(g,s){
+  g.fillStyle="#f2efe9";g.fillRect(0,0,s,s);
+  for(var y=0;y<s;y+=4){g.fillStyle=y%8?"rgba(120,105,85,.28)":"rgba(255,255,255,.5)";g.fillRect(0,y,s,2)}
+  for(var x=0;x<s;x+=4){g.fillStyle=x%8?"rgba(120,105,85,.20)":"rgba(255,255,255,.35)";g.fillRect(x,0,2,s)}
+  speckle(g,s,["rgba(100,85,60,.25)","rgba(255,255,255,.5)"],500,0.6,1.8);
+},3);
+var furTex=detailTex(256,function(g,s){
+  g.fillStyle="#e9e4da";g.fillRect(0,0,s,s);
+  for(var i=0;i<2600;i++){
+    var x=rand(0,s),y=rand(0,s),l=rand(9,26);
+    g.strokeStyle=choice(["rgba(70,55,40,.5)","rgba(255,255,255,.65)","rgba(140,120,95,.5)","rgba(45,35,25,.45)"]);
+    g.lineWidth=rand(0.8,2.0);g.beginPath();g.moveTo(x,y);
+    g.quadraticCurveTo(x+rand(-3,3),y+l*0.55,x+rand(-5,5),y+l);g.stroke();
+  }
+},3);
+var leatherTex=detailTex(256,function(g,s){
+  g.fillStyle="#efe9e0";g.fillRect(0,0,s,s);
+  speckle(g,s,["#ddd2c2","#ffffff","#cbbca4"],900,3,11);
+  g.strokeStyle="rgba(95,70,45,.4)";g.lineWidth=1;
+  for(var i=0;i<130;i++){var x=rand(0,s),y=rand(0,s);
+    g.beginPath();g.moveTo(x,y);g.lineTo(x+rand(-26,26),y+rand(-9,9));g.stroke()}
+},2);
+var metalTex=detailTex(256,function(g,s){
+  g.fillStyle="#f0f0f2";g.fillRect(0,0,s,s);
+  for(var y=0;y<s;y+=2){g.fillStyle="rgba(90,100,115,"+rand(0.05,0.3).toFixed(2)+")";g.fillRect(0,y,s,1)}
+  for(var i=0;i<70;i++){g.strokeStyle=choice(["rgba(255,255,255,.75)","rgba(70,80,95,.5)"]);
+    g.lineWidth=rand(0.6,1.6);var yy=rand(0,s),xx=rand(0,s);
+    g.beginPath();g.moveTo(xx,yy);g.lineTo(xx+rand(24,110),yy+rand(-4,4));g.stroke()}
+  speckle(g,s,["rgba(105,85,60,.3)","rgba(60,65,75,.3)"],260,0.6,2.2);
+},2);
+var canvasTex=detailTex(256,function(g,s){
+  g.fillStyle="#f5f0e2";g.fillRect(0,0,s,s);
+  for(var y=0;y<s;y+=3){g.fillStyle="rgba(150,130,95,.18)";g.fillRect(0,y,s,1)}
+  for(var x=0;x<s;x+=3){g.fillStyle="rgba(150,130,95,.13)";g.fillRect(x,0,1,s)}
+  g.strokeStyle="rgba(120,95,60,.75)";g.lineWidth=2.4;
+  for(var sy=42;sy<s;sy+=64){g.beginPath();g.moveTo(0,sy);g.lineTo(s,sy);g.stroke();
+    g.strokeStyle="rgba(120,95,60,.45)";g.lineWidth=1.2;g.setLineDash([6,5]);
+    g.beginPath();g.moveTo(0,sy+7);g.lineTo(s,sy+7);g.stroke();g.setLineDash([]);
+    g.strokeStyle="rgba(120,95,60,.75)";g.lineWidth=2.4;}
+  speckle(g,s,["rgba(160,135,90,.28)","rgba(255,255,255,.55)"],600,1,4);
+},1);
+var hayTex=detailTex(256,function(g,s){
+  g.fillStyle="#f3e3ae";g.fillRect(0,0,s,s);
+  for(var i=0;i<2200;i++){
+    g.strokeStyle=choice(["rgba(165,125,40,.65)","rgba(255,244,190,.8)","rgba(120,90,30,.55)","rgba(215,175,80,.7)"]);
+    g.lineWidth=rand(1,2.4);var x=rand(0,s),y=rand(0,s),a=rand(0,6.28),l=rand(12,34);
+    g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();
+  }
+},3);
+var snowTex=detailTex(256,function(g,s){
+  g.fillStyle="#f7fafc";g.fillRect(0,0,s,s);
+  speckle(g,s,["#dde8f2","#ffffff","#c9d9ea"],1600,1.5,6);
+  speckle(g,s,["rgba(255,255,255,.95)","rgba(170,200,230,.6)"],500,0.5,1.3);
+},4);
+var glassTex=detailTex(256,function(g,s){
+  var gr=g.createLinearGradient(0,0,s,s);
+  gr.addColorStop(0,"#dfeef8");gr.addColorStop(0.45,"#9fc2d8");
+  gr.addColorStop(0.62,"#eaf6ff");gr.addColorStop(1,"#7fa8c4");
+  g.fillStyle=gr;g.fillRect(0,0,s,s);
+  g.fillStyle="rgba(255,255,255,.55)";
+  g.beginPath();g.moveTo(s*0.12,s);g.lineTo(s*0.55,0);g.lineTo(s*0.78,0);g.lineTo(s*0.35,s);g.fill();
+  speckle(g,s,["rgba(255,255,255,.5)","rgba(70,100,130,.35)"],240,0.6,2);
+},1);
+
 /* materials */
 var stdCache={};
 function std(o){
+  o=Object.assign({},o);
+  /* never a flat, textureless surface: color-only materials get a
+     procedural grain map + bump as their texture */
+  if(!o.map){o.map=grainTex;if(!o.bumpMap){o.bumpMap=grainTex;o.bumpScale=o.bumpScale||0.018}}
   var key=[o.color||"",o.roughness||"",o.metalness||"",o.flatShading?1:0,
-    o.map?o.map.uuid:"",o.emissive||"",o.transparent?1:0,o.opacity||"",o.side||""].join("|");
+    o.map?o.map.uuid:"",o.bumpMap?o.bumpMap.uuid:"",o.bumpScale||"",
+    o.emissive||"",o.emissiveIntensity||"",o.transparent?1:0,o.opacity||"",
+    o.side||"",o.vertexColors?1:0].join("|");
   if(!stdCache[key])stdCache[key]=new THREE.MeshStandardMaterial(o);
   return stdCache[key];
 }
 var MAT={
-  plaster:std({map:plasterTex,bumpMap:plasterTex,bumpScale:.035,roughness:.92}),
-  stone:std({map:stoneTex,bumpMap:stoneTex,bumpScale:.09,roughness:.95}),
+  plaster:std({color:0xe6d2a8,map:plasterTex,bumpMap:plasterTex,bumpScale:.05,roughness:.92}),
+  stone:std({map:stoneTex,bumpMap:stoneTex,bumpScale:.09,roughness:.95,side:THREE.DoubleSide}),
   wood:std({map:woodTex,bumpMap:woodTex,bumpScale:.05,roughness:.9}),
   darkWood:std({color:0x5d3f22,map:woodTex,bumpMap:woodTex,bumpScale:.05,roughness:.92}),
-  roofRed:std({map:roofRedTex,roughness:.9}),roofBlue:std({map:roofBlueTex,roughness:.85}),
-  roofStraw:std({map:roofStrawTex,roughness:1}),dirt:std({map:dirtTex,roughness:1}),
+  roofRed:std({map:roofRedTex,bumpMap:roofRedTex,bumpScale:.05,roughness:.9}),
+  roofBlue:std({map:roofBlueTex,bumpMap:roofBlueTex,bumpScale:.05,roughness:.85}),
+  roofStraw:std({color:0xd9b96e,map:roofStrawTex,bumpMap:roofStrawTex,bumpScale:.06,roughness:1}),dirt:std({map:dirtTex,roughness:1}),
   sand:std({map:sandTex,roughness:1}),trunk:std({color:0x7a5636,map:woodTex,bumpMap:woodTex,bumpScale:.12,roughness:1}),
-  leaf:std({color:0x3f7a34,roughness:.95}),leaf2:std({color:0x558c3c,roughness:.95}),
-  pine:std({color:0x2c5c38,roughness:.95}),rock:std({color:0x8a8880,roughness:1,flatShading:true}),
-  iron:std({color:0x9aa4ae,roughness:.35,metalness:.8}),gold:std({color:0xe8b83d,roughness:.3,metalness:.85}),
-  skin:std({color:0xe8b58c,roughness:.75}),white:std({color:0xf4f0e6,roughness:.9}),
-  windowGlow:std({color:0x3a4a5a,roughness:.25,metalness:.3,emissive:0x000000}),
+  leaf:std({color:0xa8d18c,map:leafTex,bumpMap:leafTex,bumpScale:.06,roughness:.95}),
+  leaf2:std({color:0xc4e2a4,map:leafTex,bumpMap:leafTex,bumpScale:.06,roughness:.95}),
+  pine:std({color:0x7fae8c,map:leafTex,bumpMap:leafTex,bumpScale:.05,roughness:.95}),
+  rock:std({color:0xbdbab0,map:stoneTex,bumpMap:stoneTex,bumpScale:.14,roughness:1,flatShading:true}),
+  iron:std({color:0x9aa4ae,map:metalTex,bumpMap:metalTex,bumpScale:.02,roughness:.35,metalness:.8}),
+  gold:std({color:0xe8b83d,map:metalTex,bumpMap:metalTex,bumpScale:.015,roughness:.3,metalness:.85}),
+  skin:std({color:0xe8b58c,roughness:.75}),
+  white:std({color:0xf4f0e6,map:fabricTex,bumpMap:fabricTex,bumpScale:.02,roughness:.9}),
+  windowGlow:std({color:0x8fb4cc,map:glassTex,roughness:.18,metalness:.35,emissive:0x000000}),
   water:new THREE.MeshPhongMaterial({map:waterTex,color:0x9fd4ee,transparent:true,opacity:.8,shininess:220,specular:0xeaf7ff})
 };
 var windUniform={value:0},windT=0;
@@ -351,21 +436,32 @@ function addWind(mat,strength){
   mat.customProgramCacheKey=function(){return "wind"+strength};
   return mat;
 }
+/* scale UVs by real size so textures keep a believable density on
+   big castle walls and small crates alike (no stretched smear) */
+function scaleUVs(geo,su,sv){
+  var uv=geo.attributes&&geo.attributes.uv;if(!uv)return geo;
+  for(var i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*su,uv.getY(i)*sv);
+  return geo;
+}
 function box(w,h,d,mat,x,y,z,ry){
-  var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+  var f=clamp(Math.max(w,h,d)/2.4,0.4,7);
+  var m=new THREE.Mesh(scaleUVs(new THREE.BoxGeometry(w,h,d),f,f),mat);
   m.position.set(x,y,z);if(ry)m.rotation.y=ry;
   m.castShadow=true;m.receiveShadow=true;return m;
 }
 function cyl(rt,rb,h,mat,x,y,z,seg){
-  var m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||12),mat);
+  var m=new THREE.Mesh(scaleUVs(new THREE.CylinderGeometry(rt,rb,h,seg||12),
+    clamp(Math.max(rt,rb)*1.5,0.4,7),clamp(h/2.4,0.4,7)),mat);
   m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;return m;
 }
 function cone(r,h,mat,x,y,z,seg){
-  var m=new THREE.Mesh(new THREE.ConeGeometry(r,h,seg||12),mat);
+  var m=new THREE.Mesh(scaleUVs(new THREE.ConeGeometry(r,h,seg||12),
+    clamp(r*1.4,0.4,7),clamp(h/2.6,0.4,7)),mat);
   m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;return m;
 }
 function sph(r,mat,x,y,z,sx,sy,sz){
-  var m=new THREE.Mesh(new THREE.SphereGeometry(r,14,11),mat);
+  var f=clamp(r*1.3,0.4,5);
+  var m=new THREE.Mesh(scaleUVs(new THREE.SphereGeometry(r,14,11),f,f),mat);
   m.position.set(x,y,z);if(sx)m.scale.set(sx,sy,sz);
   m.castShadow=true;m.receiveShadow=true;return m;
 }
@@ -392,7 +488,8 @@ function flareMesh(rTop,rBot,h,mat,x,y,z){
     pts.push(new THREE.Vector2(rTop+(rBot-rTop)*Math.pow(t,1.35),h/2-t*h));
   }
   var m=new THREE.Mesh(new THREE.LatheGeometry(pts,18),
-    std({color:mat.color?mat.color.getHex():0x888888,roughness:.95,side:THREE.DoubleSide}));
+    std({color:mat.color?mat.color.getHex():0x888888,map:mat.map||fabricTex,
+      bumpMap:mat.bumpMap||fabricTex,bumpScale:.02,roughness:.95,side:THREE.DoubleSide}));
   m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;return m;
 }
 function ringMesh(r,tube,mat,x,y,z){
@@ -413,7 +510,7 @@ function makeBarrel(r,h){
   body.castShadow=true;body.receiveShadow=true;g.add(body);
   [-0.34,0,0.34].forEach(function(f){
     var hoop=ringMesh(r*(0.86+0.18*Math.cos(f*Math.PI)),0.028,
-      std({color:0x3a3632,roughness:.55,metalness:.6}),0,f*h,0);
+      std({color:0x4a4540,map:metalTex,roughness:.55,metalness:.6}),0,f*h,0);
     g.add(hoop);
   });
   var lid=cyl(r*0.8,r*0.8,0.06,MAT.wood,0,h/2-0.02,0,16);g.add(lid);

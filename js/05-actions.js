@@ -13,9 +13,9 @@ var rodGroup=new THREE.Group(),rodBend=null,reelSpin=null;
 (function(){
   var handle=cyl(0.045,0.055,0.62,MAT.darkWood,0,0.08,0,8);rodGroup.add(handle);
   var rodA=new THREE.Group();rodA.position.y=0.34;rodGroup.add(rodA);
-  rodA.add(cyl(0.024,0.038,1.55,std({color:0x8a6a42,roughness:.7}),0,0.77,0,7));
+  rodA.add(cyl(0.024,0.038,1.55,std({color:0x9a7a4e,map:woodTex,bumpMap:woodTex,bumpScale:.02,roughness:.7}),0,0.77,0,7));
   rodBend=new THREE.Group();rodBend.position.y=1.55;rodA.add(rodBend);
-  rodBend.add(cyl(0.009,0.022,1.45,std({color:0xa8845a,roughness:.65}),0,0.72,0,6));
+  rodBend.add(cyl(0.009,0.022,1.45,std({color:0xb89466,map:woodTex,bumpMap:woodTex,bumpScale:.02,roughness:.65}),0,0.72,0,6));
   var reel=cyl(0.13,0.13,0.1,MAT.iron,0,0.42,0.14,12);reel.rotation.z=Math.PI/2;rodGroup.add(reel);
   reelSpin=new THREE.Group();reelSpin.position.set(0.1,0.42,0.14);rodGroup.add(reelSpin);
   reelSpin.add(box(0.05,0.3,0.05,MAT.darkWood,0,0.13,0));
@@ -40,9 +40,9 @@ var fishLine=new THREE.Line(lineGeo,new THREE.LineBasicMaterial({color:0xf4ead2,
 fishLine.frustumCulled=false;fishLine.visible=false;scene.add(fishLine);
 var caughtFish=new THREE.Group();
 (function(){
-  var body=sph(0.32,std({color:0x7fb8c9,roughness:.35,metalness:.45}),0,0,0,0.55,0.8,1.6);
+  var body=sph(0.32,std({color:0x8fc6d8,map:metalTex,bumpMap:metalTex,bumpScale:.05,roughness:.35,metalness:.45}),0,0,0,0.55,0.8,1.6);
   caughtFish.add(body);
-  var tail=cone(0.26,0.5,std({color:0x5a94a8,roughness:.5}),0,0,-0.68,8);
+  var tail=cone(0.26,0.5,std({color:0x6aa4ba,map:fabricTex,bumpMap:fabricTex,bumpScale:.03,roughness:.5}),0,0,-0.68,8);
   tail.rotation.x=-Math.PI/2;tail.scale.x=0.35;caughtFish.add(tail);
   caughtFish.add(sph(0.06,std({color:0x1a1a1a,roughness:.4}),0.14,0.1,0.38));
   caughtFish.add(sph(0.06,std({color:0x1a1a1a,roughness:.4}),-0.14,0.1,0.38));
