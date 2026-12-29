@@ -15,3 +15,16 @@ Sem magia e sem nada espírita.
 ## Jogar online
 
 Abra o `index.html` ou a página do GitHub Pages deste repositório.
+
+## Estrutura do projeto
+
+- `index.html` — página do jogo
+- `css/game.css` — interface e HUD
+- `js/01-core.js` — núcleo e geografia do mundo
+- `js/02-world.js` — terreno, construções e objetos
+- `js/03-characters.js` — personagens e animais
+- `js/04-audio-state.js` — áudio, estado e missões
+- `js/05-actions.js` — pesca, combate, natação, cavalo e barco
+- `js/06-input-movement.js` — controles e movimento
+- `js/07-environment-ui.js` — ambiente, mapa e interface
+- `assets/vendor/three.min.js` — biblioteca 3D Three.js
