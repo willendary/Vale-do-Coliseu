@@ -401,8 +401,9 @@ function ringMesh(r,tube,mat,x,y,z){
 }
 
 /* bulged barrel with iron hoops; framed wooden crate */
+var propPlaceholders=[];
 function makeBarrel(r,h){
-  var g=new THREE.Group();
+  var g=new THREE.Group();g.userData.propKind='barrel';g.userData.propR=r;g.userData.propH=h;propPlaceholders.push(g);
   var pts=[],i,t;
   for(i=0;i<=10;i++){t=i/10;
     pts.push(new THREE.Vector2(r*(0.82+0.2*Math.sin(t*Math.PI)),-h/2+t*h));
@@ -419,7 +420,7 @@ function makeBarrel(r,h){
   return g;
 }
 function makeCrate(size){
-  var g=new THREE.Group();
+  var g=new THREE.Group();g.userData.propKind='crate';g.userData.propSize=size;propPlaceholders.push(g);
   g.add(box(size,size,size,MAT.wood,0,0,0));
   var e=size/2,t=size*0.13;
   [[-e,-e],[e,-e],[-e,e],[e,e]].forEach(function(c){

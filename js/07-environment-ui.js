@@ -533,6 +533,7 @@ function animate(){
     animateHuman(playerRig,0,dt,0);
   }
   updateEnvironment(state==="paused"||mapOpen?dt*0.12:dt);
+  if(window.updateModels)updateModels(state==="paused"||mapOpen?dt*0.12:dt);
   if(state!=="menu"){
     /* third-person camera */
     var targetY=player.y+2.1;

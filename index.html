@@ -23,6 +23,11 @@
   assets/js/05-actions.js       pesca e combate
   assets/js/06-input-movement.js controles, movimento e IA
   assets/js/07-environment-ui.js ambiente, mapas, telas, loop principal
+  assets/js/00-gltf-loader.js   carregador glTF (Three.js r128)
+  assets/js/08-models.js        modelos 3D externos CC0 + texturas PBR (fallback procedural)
+  assets/models/*.glb           personagens, animais, construções, natureza e objetos (CC0)
+  assets/textures/*.jpg         texturas PBR e variantes de roupa (CC0)
+  assets/CREDITS.md             fonte, autor e licença de cada modelo/textura
   assets/three.min.js   biblioteca 3D (Three.js)
   No repositório GitHub, assets/css vira css/ e assets/js vira js/.
 -->
@@ -156,6 +161,7 @@
   </div>
 </div>
 
+  <script defer src="assets/vendor/GLTFLoader.js"></script>
   <script defer src="js/01-core.js"></script>
   <script defer src="js/02-world.js"></script>
   <script defer src="js/03-characters.js"></script>
@@ -163,5 +169,6 @@
   <script defer src="js/05-actions.js"></script>
   <script defer src="js/06-input-movement.js"></script>
   <script defer src="js/07-environment-ui.js"></script>
+  <script defer src="js/08-models.js"></script>
 </body>
 </html>

@@ -109,7 +109,7 @@ ROADS.forEach(function(r){ribbon(r,5.4,0.09,MAT.dirt,6)});
 (function(){
   var plaza=new THREE.Mesh(new THREE.CircleGeometry(15,28),std({map:stoneTex,roughness:1}));
   plaza.material.map=stoneTex.clone();plaza.material.map.repeat.set(7,7);plaza.material.map.needsUpdate=true;
-  plaza.rotation.x=-Math.PI/2;plaza.position.set(0,terrainH(0,45)+0.1,45);plaza.receiveShadow=true;scene.add(plaza);
+  plaza.rotation.x=-Math.PI/2;plaza.position.set(0,terrainH(0,45)+0.1,45);plaza.receiveShadow=true;scene.add(plaza);window.__plazaMat=plaza.material;
   /* fountain */
   var g=new THREE.Group(),gy=terrainH(0,45);
   g.add(cyl(3.4,3.8,1.1,MAT.stone,0,0.55,0,18));
@@ -133,6 +133,7 @@ function roofPrism(w,h,d,mat){
   var m=new THREE.Mesh(geo,mat);m.castShadow=true;m.receiveShadow=true;return m;
 }
 var windowMats=[];
+var housePlaceholders=[],stallPlaceholders=[],lampPlaceholders=[],cartPlaceholders=[],fenceGroups=[];
 function house(x,z,ry,w,d,h,roofMat,wallMat){
   var g=new THREE.Group(),gy=terrainH(x,z);
   var roofH=Math.max(2.2,w*0.42);
@@ -192,6 +193,7 @@ function house(x,z,ry,w,d,h,roofMat,wallMat){
   g.add(cyl(0.3,0.38,0.62,std({color:0xa85f3d,roughness:.9}),w*0.28,chimY+1.62,0,12));
   g.position.set(x,gy-0.15,z);g.rotation.y=ry;scene.add(g);
   addCollider(x,z,Math.max(w,d)*0.58);
+  housePlaceholders.push({group:g,x:x,z:z,ry:ry,w:w,d:d,h:h,roofH:roofH,roofMat:roofMat,wallMat:wallMat,windowMat:wm});
   return g;
 }
 function stall(x,z,ry,color){
@@ -221,7 +223,7 @@ function stall(x,z,ry,color){
       bx+rand(-0.25,0.25),1.66,0.42+rand(-0.2,0.2),1,0.92,1,true));
   });
   g.position.set(x,gy,z);g.rotation.y=ry;scene.add(g);
-  addCollider(x,z,2.1);return g;
+  addCollider(x,z,2.1);stallPlaceholders.push({group:g,x:x,z:z,ry:ry,color:color});return g;
 }
 function lamp(x,z){
   var g=new THREE.Group(),gy=terrainH(x,z);
@@ -247,6 +249,7 @@ function lamp(x,z){
   if(window.__lampCount<=2){light=new THREE.PointLight(0xffc978,0,17,1.6);light.position.y=3.95;g.add(light)}
   else light={intensity:0};
   g.position.set(x,gy,z);scene.add(g);
+  lampPlaceholders.push({group:g,x:x,z:z,bulb:bulb,glass:glass});
   (window.__lamps=window.__lamps||[]).push({bulb:bulb,light:light});
   addCollider(x,z,0.45);return g;
 }
@@ -331,7 +334,7 @@ function makeCart(x,z,ry,withHay){
     g.add(sack);
   }
   g.position.set(x,gy,z);g.rotation.y=ry;scene.add(g);
-  addCollider(x,z,2.2);return g;
+  addCollider(x,z,2.2);cartPlaceholders.push({group:g,x:x,z:z,ry:ry,withHay:withHay});return g;
 }
 makeCart(72,58,0.85,true);
 makeCart(-24,66,-0.5,false);
@@ -388,17 +391,19 @@ house(88,52,0.7,8,7,4.6,MAT.roofStraw);
   /* fences */
   var fenceMat=MAT.darkWood;
   function fenceRun(x1,z1,x2,z2){
+    var fenceGroup=new THREE.Group();scene.add(fenceGroup);
+    fenceGroups.push({group:fenceGroup,x1:x1,z1:z1,x2:x2,z2:z2});
     var len=Math.hypot(x2-x1,z2-z1),n=Math.floor(len/4.8);
     for(var i=0;i<=n;i++){
       var x=lerp(x1,x2,i/n),z=lerp(z1,z2,i/n),py=terrainH(x,z);
-      scene.add(cyl(0.1,0.13,1.25,fenceMat,x,py+0.6,z,8));
-      var cap=ellip(0.14,fenceMat,x,py+1.26,z,1,0.8,1,true);scene.add(cap);
+      fenceGroup.add(cyl(0.1,0.13,1.25,fenceMat,x,py+0.6,z,8));
+      var cap=ellip(0.14,fenceMat,x,py+1.26,z,1,0.8,1,true);fenceGroup.add(cap);
     }
     var ang=Math.atan2(z2-z1,x2-x1);
     [0.55,0.95].forEach(function(hh){
       var rail=cyl(0.065,0.065,len,fenceMat,(x1+x2)/2,
         terrainH((x1+x2)/2,(z1+z2)/2)+hh,(z1+z2)/2,7);
-      rail.rotation.z=Math.PI/2;rail.rotation.y=-ang;scene.add(rail);
+      rail.rotation.z=Math.PI/2;rail.rotation.y=-ang;fenceGroup.add(rail);
     });
   }
   fenceRun(70,74,118,74);fenceRun(70,116,118,116);fenceRun(70,74,70,116);fenceRun(118,74,118,116);

@@ -27,4 +27,6 @@ Abra o `index.html` ou a página do GitHub Pages deste repositório.
 - `js/05-actions.js` — pesca, combate, natação, cavalo e barco
 - `js/06-input-movement.js` — controles e movimento
 - `js/07-environment-ui.js` — ambiente, mapa e interface
-- `assets/vendor/three.min.js` — biblioteca 3D Three.js
+- `js/08-models.js` — modelos 3D externos CC0 e texturas PBR
+- `assets/vendor/three.min.js` e `assets/vendor/GLTFLoader.js` — biblioteca 3D Three.js
+- `assets/CREDITS.md` — fontes, autores e licenças dos modelos e texturas
